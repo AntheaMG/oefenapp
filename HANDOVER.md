@@ -14,8 +14,7 @@ Bijgewerkt op 27 december 2026.
 
 ## Wat nog komt
 
-- GitHub Pages aanzetten (Settings, Pages, branch `main`, map `/docs`).
-- Nakijken op een echte iPhone, vooral YouTube, Spotify en de back-up.
+- Nakijken op een echte iPhone: YouTube, Spotify en de back-up. In een computerbrowser werkt een echte YouTube-video met vertragen.
 - Metronoom in de app.
 - Ooit: dezelfde gegevens ook op de computer.
 
@@ -28,7 +27,7 @@ Bijgewerkt op 27 december 2026.
 
 ## Online
 
-De map `docs` op de branch `main` is de volledige website, via GitHub Pages. Elke wijziging op `main` komt vanzelf online. Deze repository is publiek: zet er nooit persoonlijke gegevens in.
+De app staat op https://antheamg.github.io/oefenapp/. De map `docs` op de branch `main` is de volledige website, via GitHub Pages. Elke wijziging op `main` komt vanzelf online. Deze repository is publiek: zet er nooit persoonlijke gegevens in.
 
 ## Voor wie eraan verder werkt
 
