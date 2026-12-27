@@ -1,0 +1,38 @@
+# Handover
+
+Bijgewerkt op 27 december 2026.
+
+## Wat af is (versie 1)
+
+- Stukken met titel, componist, instrument en een status voor het hele stuk.
+- Per stuk meerdere moeilijke passages, met een repetitieletter en/of maatcijfers, huidig tempo, doeltempo (als percentage in een cirkel), status en notitie.
+- Logboek per stuk. Een nieuw tempo komt er vanzelf in met de datum; per passage telt het laatste tempo van de dag. Met "Vandaag geoefend" noteer je een oefendag zonder tempowijziging.
+- Spotify-link die Spotify opent. YouTube-video in de app zelf, met trager afspelen, en een link naar YouTube als reserve.
+- Feedbackvak per stuk.
+- Klarinet en Drum staan klaar; instrumenten toevoegen, hernoemen en verwijderen kan.
+- Back-up bewaren en terugzetten. De app opent ook zonder internet.
+
+## Wat nog komt
+
+- GitHub Pages aanzetten (Settings, Pages, branch `main`, map `/docs`).
+- Nakijken op een echte iPhone, vooral YouTube, Spotify en de back-up.
+- Metronoom in de app.
+- Ooit: dezelfde gegevens ook op de computer.
+
+## Keuzes
+
+- **Webapp zonder app store**, in gewone HTML, CSS en JavaScript. Er is geen bouwstap en er zijn geen pakketten.
+- **Gegevens staan alleen op het toestel** (localStorage). Ze komen nooit in deze repository. Ze hangen vast aan het webadres: verandert het adres, zet dan eerst een back-up over.
+- **YouTube-snelheden** komen van YouTube zelf. De app toont wat de video toelaat, tot en met 100%.
+- **Statusnamen** aanpassen kan bovenaan in `docs/data.js`. Laat de `id` staan.
+
+## Online
+
+De map `docs` op de branch `main` is de volledige website, via GitHub Pages. Elke wijziging op `main` komt vanzelf online. Deze repository is publiek: zet er nooit persoonlijke gegevens in.
+
+## Voor wie eraan verder werkt
+
+- Lokaal starten: `python3 -m http.server -d docs`, dan http://localhost:8000.
+- Tests: `npm test` (Node 22 of nieuwer).
+- `docs/app.js` tekent de schermen, `docs/data.js` beheert de gegevens, `docs/links.js` herkent links.
+- Voeg je een bestand toe, zet het dan ook in de lijst in `docs/sw.js`, anders ontbreekt het zonder internet.
