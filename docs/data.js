@@ -34,10 +34,12 @@ export function vandaag(d = new Date()) {
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 }
 
-// Per passage één regel per dag, met het laatste tempo van die dag.
-export function logOefening(p, datum = vandaag()) {
-  const regel = p.log.find((r) => r.datum === datum);
-  if (regel) regel.bpm = p.bpm;
+// Is deze passage op die dag al genoteerd op het tempo dat nu ingesteld staat?
+export const isGelogd = (p, datum = vandaag()) => p.log.some((r) => r.datum === datum && r.bpm === p.bpm);
+
+// Noteert de passage op het ingestelde tempo, of haalt die regel weer weg. Per dag kunnen er meerdere tempo's staan.
+export function wisselLog(p, datum = vandaag()) {
+  if (isGelogd(p, datum)) p.log = p.log.filter((r) => r.datum !== datum || r.bpm !== p.bpm);
   else p.log.push({ datum, bpm: p.bpm });
 }
 

@@ -1,4 +1,4 @@
-import { STATUSSEN, MIN_BPM, MAX_BPM, nieuweId, bpmOfNull, aantalOfNull, normaliseer, laad, bewaar, plaats, plaatsTekst, doelProcent, vandaag, logOefening, logboek } from './data.js';
+import { STATUSSEN, MIN_BPM, MAX_BPM, nieuweId, bpmOfNull, aantalOfNull, normaliseer, laad, bewaar, plaats, plaatsTekst, doelProcent, vandaag, isGelogd, wisselLog, logboek } from './data.js';
 import { leesSpotify, leesYouTube } from './links.js';
 
 let data = laad();
@@ -206,7 +206,7 @@ function toonStuk(stuk) {
       dagen.length
         ? h('ul', { class: 'log' }, getoond.map(({ datum, regels }) => h('li', {}, h('h3', {}, datumTekst(datum)),
             regels.map(({ passage, bpm }) => h('p', {}, merk(passage), h('span', { class: 'logtempo' }, bpm ? [icoon('noot'), `= ${bpm}`] : 'geoefend'))))))
-        : h('p', { class: 'leeg klein' }, 'Pas je een tempo aan, dan komt het hier vanzelf met de datum te staan.'),
+        : h('p', { class: 'leeg klein' }, 'Tik bij een passage op “Geoefend”, dan komt ze hier met de datum en het tempo te staan.'),
       ...(getoond.length < dagen.length ? [h('button', { class: 'tekstknop', onclick: () => { alleDagen = true; tekenLog(); } }, `Alle ${dagen.length} dagen tonen`)] : []));
   };
   const tekenPassages = () => {
@@ -243,23 +243,25 @@ function passageKaart(stuk, p, herteken, tekenLog) {
     invoer.value = nieuw ?? '';
     if (nieuw === p.bpm) return;
     p.bpm = nieuw;
-    if (nieuw) logOefening(p);
     opslaan(stuk);
     tekenGeoefend();
     tekenDoel();
-    tekenLog();
   };
   const doel = h('div', { class: 'doel' });
   const tekenDoel = () => doel.replaceChildren(...(p.doel ? [doelCirkel(p, true), h('span', {}, `van doeltempo ${p.doel}`)] : []));
   tekenDoel();
-  const geoefend = h('button', { class: 'chip geoefend', onclick: () => {
-    if (p.log.some((r) => r.datum === vandaag())) p.log = p.log.filter((r) => r.datum !== vandaag());
-    else logOefening(p);
+  const geoefend = h('button', { class: 'geoefend', onclick: () => {
+    wisselLog(p);
     opslaan(stuk);
     tekenGeoefend();
     tekenLog();
-  } }, 'Vandaag geoefend');
-  const tekenGeoefend = () => geoefend.setAttribute('aria-pressed', String(p.log.some((r) => r.datum === vandaag())));
+  } });
+  const tekenGeoefend = () => {
+    const gelogd = isGelogd(p);
+    geoefend.setAttribute('aria-pressed', String(gelogd));
+    if (gelogd) geoefend.textContent = p.bpm ? `In je logboek op ${p.bpm}` : 'In je logboek';
+    else geoefend.textContent = p.bpm ? `Geoefend op ${p.bpm}` : 'Vandaag geoefend';
+  };
   tekenGeoefend();
   const invoer = h('input', { type: 'number', inputmode: 'numeric', min: MIN_BPM, max: MAX_BPM, value: p.bpm ?? '', placeholder: '–', 'aria-label': `Metronoomcijfer ${naam}`,
     onfocus: (e) => e.target.select(), onchange: (e) => zet(e.target.value) });
@@ -325,10 +327,8 @@ function bewerkPassage(stuk, p, herteken) {
       if (metLetter && kant.value && !nieuw.aantal) return 'Vul in hoeveel maten.';
       if (!metLetter && !nieuw.van && !nieuw.tot && !nieuw.naam) return 'Vul een maatcijfer of een naam in.';
       if (nieuw.van && nieuw.tot && Number(nieuw.tot) < Number(nieuw.van)) return 'De laatste maat komt voor de eerste.';
-      const tempoVeranderd = nieuw.bpm && nieuw.bpm !== p?.bpm;
       if (p) Object.assign(p, nieuw);
-      else stuk.passages.push(p = { id: nieuweId(), log: [], ...nieuw });
-      if (tempoVeranderd) logOefening(p);
+      else stuk.passages.push({ id: nieuweId(), log: [], ...nieuw });
       opslaan(stuk);
       herteken();
     },

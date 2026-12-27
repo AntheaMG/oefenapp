@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { leesSpotify, leesYouTube } from '../docs/links.js';
-import { normaliseer, bpmOfNull, plaatsTekst, doelProcent, logOefening, logboek } from '../docs/data.js';
+import { normaliseer, bpmOfNull, plaatsTekst, doelProcent, wisselLog, logboek } from '../docs/data.js';
 
 const ID = 'dQw4w9WgXcQ';
 
@@ -37,12 +37,15 @@ test('een back-up wordt veilig ingelezen', () => {
   assert.deepEqual(normaliseer(JSON.parse(JSON.stringify(d))), d);
 });
 
-test('het logboek houdt per dag het laatste tempo bij', () => {
+test('het logboek noteert elk geoefend tempo met de datum', () => {
   const p = { bpm: 60, log: [] };
-  logOefening(p, '2026-12-26');
-  p.bpm = 64; logOefening(p, '2026-12-27');
-  p.bpm = 70; logOefening(p, '2026-12-27');
-  assert.deepEqual(logboek({ passages: [p] }).map((d) => [d.datum, d.regels[0].bpm]), [['2026-12-27', 70], ['2026-12-26', 60]]);
+  wisselLog(p, '2026-12-26');
+  wisselLog(p, '2026-12-27');
+  p.bpm = 70; wisselLog(p, '2026-12-27');
+  const kort = () => logboek({ passages: [p] }).map((d) => [d.datum, ...d.regels.map((r) => r.bpm)]);
+  assert.deepEqual(kort(), [['2026-12-27', 60, 70], ['2026-12-26', 60]]);
+  wisselLog(p, '2026-12-27');
+  assert.deepEqual(kort(), [['2026-12-27', 60], ['2026-12-26', 60]]);
 });
 
 test('het doeltempo wordt een percentage', () => {
