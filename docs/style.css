@@ -120,6 +120,7 @@ form { display: grid; gap: 14px; }
 .veld { display: grid; gap: 4px; min-width: 0; }
 .veld > span { font-weight: 600; font-size: 15px; }
 .veld small { color: var(--zacht); font-size: 14px; }
+.groep { display: grid; gap: 14px; }
 .naast { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .fout { color: var(--gevaar); font-weight: 600; }
 .fout:empty { display: none; }

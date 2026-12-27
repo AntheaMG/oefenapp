@@ -56,6 +56,23 @@ export function logboek(stuk) {
 const tekst = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '');
 const status = (v) => (STATUSSEN.some((s) => s.id === v) ? v : STATUSSEN[0].id);
 
+export function aantalOfNull(waarde) {
+  const n = Number(waarde);
+  return Number.isInteger(n) && n > 0 && n < 1000 ? n : null;
+}
+
+function leesPlaats(p) {
+  const letter = tekst(p.letter);
+  const van = tekst(p.van);
+  const tot = tekst(p.tot);
+  const notitie = tekst(p.notitie);
+  if (!letter) return { letter, kant: '', aantal: null, van, tot, notitie };
+  const kant = ['voor', 'na'].includes(p.kant) && aantalOfNull(p.aantal) ? p.kant : '';
+  // Vroeger kon een passage een letter én maatcijfers hebben. De maatcijfers verhuizen dan naar de notitie.
+  const maten = van || tot ? plaats({ van, tot }).tekst : '';
+  return { letter, kant, aantal: kant ? aantalOfNull(p.aantal) : null, van: '', tot: '', notitie: [maten, notitie].filter(Boolean).join(', ') };
+}
+
 // Maakt ingelezen gegevens volledig en veilig. Geeft een fout als het geen back-up van deze app is.
 export function normaliseer(ruw) {
   if (!ruw || typeof ruw !== 'object' || !Array.isArray(ruw.stukken) || !Array.isArray(ruw.instrumenten)) {
@@ -78,13 +95,10 @@ export function normaliseer(ruw) {
     gewijzigd: Number(s.gewijzigd) || 0,
     passages: (Array.isArray(s.passages) ? s.passages : []).filter(Boolean).map((p) => ({
       id: tekst(p.id) || nieuweId(),
-      letter: tekst(p.letter),
-      van: tekst(p.van),
-      tot: tekst(p.tot),
+      ...leesPlaats(p),
       bpm: bpmOfNull(p.bpm),
       doel: bpmOfNull(p.doel),
       status: status(p.status),
-      notitie: tekst(p.notitie),
       log: (Array.isArray(p.log) ? p.log : [])
         .filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.datum))
         .map((r) => ({ datum: r.datum, bpm: bpmOfNull(r.bpm) })),
@@ -115,12 +129,17 @@ export function doelProcent(p) {
   return p.doel ? Math.floor(((p.bpm ?? 0) / p.doel) * 100) : null;
 }
 
+// Een passage staat bij een repetitieletter (eventueel een aantal maten ervoor of erna) of bij maatcijfers.
 export function plaats(p) {
-  const maten = p.van && p.tot && p.van !== p.tot ? `maat ${p.van}–${p.tot}` : p.van || p.tot ? `maat ${p.van || p.tot}` : '';
-  return { letter: p.letter, maten };
+  if (p.letter) {
+    const afstand = p.aantal && p.kant ? `${p.aantal} ${p.aantal === 1 ? 'maat' : 'maten'} ${p.kant}` : '';
+    return { letter: p.letter, tekst: afstand, kort: afstand ? `${p.aantal} ${p.kant} ${p.letter}` : p.letter };
+  }
+  const maten = p.van && p.tot && p.van !== p.tot ? `${p.van}–${p.tot}` : p.van || p.tot;
+  return { letter: '', tekst: `maat ${maten}`, kort: maten };
 }
 
 export function plaatsTekst(p) {
-  const { letter, maten } = plaats(p);
-  return [letter && `letter ${letter}`, maten].filter(Boolean).join(', ');
+  const { letter, tekst } = plaats(p);
+  return [tekst, letter && `letter ${letter}`].filter(Boolean).join(' ');
 }

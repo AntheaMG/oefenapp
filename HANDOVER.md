@@ -5,7 +5,7 @@ Bijgewerkt op 27 december 2026.
 ## Wat af is (versie 1)
 
 - Stukken met titel, componist, instrument en een status voor het hele stuk.
-- Per stuk meerdere moeilijke passages, met een repetitieletter en/of maatcijfers, huidig tempo, doeltempo (als percentage in een cirkel), status en notitie.
+- Per stuk meerdere moeilijke passages, met een repetitieletter (eventueel een aantal maten ervoor of erna) of met maatcijfers, huidig tempo, doeltempo (als percentage in een cirkel), status en notitie.
 - Logboek per stuk. Een nieuw tempo komt er vanzelf in met de datum; per passage telt het laatste tempo van de dag. Met "Vandaag geoefend" noteer je een oefendag zonder tempowijziging.
 - Spotify-link die Spotify opent. YouTube-video in de app zelf, met trager afspelen, en een link naar YouTube als reserve.
 - Feedbackvak per stuk.

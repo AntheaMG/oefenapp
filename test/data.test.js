@@ -28,11 +28,12 @@ test('metronoomcijfer blijft binnen de grenzen', () => {
 test('een back-up wordt veilig ingelezen', () => {
   assert.throws(() => normaliseer({ iets: 1 }));
   assert.throws(() => normaliseer({ versie: 2, stukken: [], instrumenten: [] }));
-  const d = normaliseer({ instrumenten: [{ id: 'k', naam: 'Klarinet' }], stukken: [{ titel: 'X', instrument: 'weg', spotify: 'javascript:1', status: '?', passages: [{ letter: 'B', van: 4, tot: 8, bpm: 60 }] }] });
+  const d = normaliseer({ instrumenten: [{ id: 'k', naam: 'Klarinet' }], stukken: [{ titel: 'X', instrument: 'weg', spotify: 'javascript:1', status: '?', passages: [{ letter: 'B', van: 4, tot: 8, bpm: 60, notitie: 'zacht' }] }] });
   assert.equal(d.stukken[0].instrument, 'k');
   assert.equal(d.stukken[0].spotify, '');
   assert.equal(d.stukken[0].status, 'veel');
-  assert.equal(plaatsTekst(d.stukken[0].passages[0]), 'letter B, maat 4–8');
+  assert.equal(plaatsTekst(d.stukken[0].passages[0]), 'letter B');
+  assert.equal(d.stukken[0].passages[0].notitie, 'maat 4–8, zacht');
   assert.deepEqual(normaliseer(JSON.parse(JSON.stringify(d))), d);
 });
 
@@ -46,4 +47,10 @@ test('het logboek houdt per dag het laatste tempo bij', () => {
 
 test('het doeltempo wordt een percentage', () => {
   assert.deepEqual([[74, 92], [91.9, 92], [92, 92], [100, 80], [null, 92], [74, null]].map(([bpm, doel]) => doelProcent({ bpm, doel })), [80, 99, 100, 125, 0, null]);
+});
+
+test('een passage staat bij een letter of bij maatcijfers', () => {
+  assert.equal(plaatsTekst({ letter: 'B', kant: 'voor', aantal: 4 }), '4 maten voor letter B');
+  assert.equal(plaatsTekst({ letter: 'B', kant: 'na', aantal: 1 }), '1 maat na letter B');
+  assert.equal(plaatsTekst({ letter: '', van: '24', tot: '32' }), 'maat 24–32');
 });

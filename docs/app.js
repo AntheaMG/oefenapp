@@ -1,4 +1,4 @@
-import { STATUSSEN, MIN_BPM, MAX_BPM, nieuweId, bpmOfNull, normaliseer, laad, bewaar, plaats, plaatsTekst, doelProcent, vandaag, logOefening, logboek } from './data.js';
+import { STATUSSEN, MIN_BPM, MAX_BPM, nieuweId, bpmOfNull, aantalOfNull, normaliseer, laad, bewaar, plaats, plaatsTekst, doelProcent, vandaag, logOefening, logboek } from './data.js';
 import { leesSpotify, leesYouTube } from './links.js';
 
 let data = laad();
@@ -69,8 +69,8 @@ function doelCirkel(p, metTekst) {
 }
 
 function merk(p) {
-  const { letter, maten } = plaats(p);
-  return h('span', { class: 'merk' }, letter && h('b', { class: 'letter' }, letter), maten && h('span', { class: 'maten' }, maten));
+  const { letter, tekst } = plaats(p);
+  return h('span', { class: 'merk' }, tekst && h('span', {}, tekst), letter && h('b', { class: 'letter' }, letter));
 }
 
 function statusKeuze(huidig, label, bijKeuze) {
@@ -131,9 +131,8 @@ function toonOverzicht() {
           h('span', { class: 'onder' }, [s.componist, instrumentNaam(s.instrument)].filter(Boolean).join(' · ')),
           h('span', { class: 'statustekst', 'data-status': s.status }, statusNaam(s.status)),
           s.passages.length > 0 && h('span', { class: 'strook' }, s.passages.map((p) => {
-            const { letter, maten } = plaats(p);
             return h('span', { class: 'mini', 'data-status': p.status, 'aria-label': [plaatsTekst(p), p.bpm && `tempo ${p.bpm}`, p.doel && `${doelProcent(p)}% van doeltempo ${p.doel}`, statusNaam(p.status)].filter(Boolean).join(', '), role: 'img' },
-              letter || maten.replace('maat ', ''), p.bpm && [icoon('noot'), String(p.bpm)], p.doel && doelCirkel(p));
+              plaats(p).kort, p.bpm && [icoon('noot'), String(p.bpm)], p.doel && doelCirkel(p));
           }))))))
       : h('div', { class: 'leeg' },
           h('p', {}, filter ? `Nog geen stukken voor ${instrumentNaam(filter).toLowerCase()}.` : 'Nog geen stukken.'),
@@ -278,6 +277,13 @@ function passageKaart(stuk, p, herteken, tekenLog) {
 }
 
 function bewerkPassage(stuk, p, herteken) {
+  const soort = h('select', { onchange: () => toonVelden() },
+    h('option', { value: 'letter', selected: !p || !!p.letter }, 'Repetitieletter'),
+    h('option', { value: 'maat', selected: !!p && !p.letter }, 'Maatcijfers'));
+  const kant = h('select', { onchange: () => { toonVelden(); if (kant.value) aantal.focus(); } },
+    [['', 'Vanaf de letter zelf'], ['voor', 'Aantal maten voor de letter'], ['na', 'Aantal maten na de letter']]
+      .map(([waarde, naam]) => h('option', { value: waarde, selected: waarde === (p?.kant ?? '') }, naam)));
+  const aantal = h('input', { type: 'number', inputmode: 'numeric', min: 1, value: p?.aantal ?? '' });
   const letter = h('input', { value: p?.letter ?? '', autocapitalize: 'characters', autocomplete: 'off', maxlength: 12 });
   const maat = (v) => h('input', { value: v ?? '', inputmode: 'numeric', autocomplete: 'off', maxlength: 6 });
   const van = maat(p?.van);
@@ -286,17 +292,35 @@ function bewerkPassage(stuk, p, herteken) {
   const doel = h('input', { type: 'number', inputmode: 'numeric', min: MIN_BPM, max: MAX_BPM, value: p?.doel ?? '' });
   const keuze = statusKeuze(p?.status ?? STATUSSEN[0].id, 'Status');
   const notitie = h('input', { value: p?.notitie ?? '', autocomplete: 'off' });
+  const aantalVeld = veld('Hoeveel maten?', aantal);
+  const letterVelden = h('div', { class: 'groep' }, veld('Letter op de partituur', letter), veld('Waar begint de passage?', kant), aantalVeld);
+  const maatVelden = h('div', { class: 'naast' }, veld('Van maat', van), veld('Tot maat', tot));
+  const toonVelden = () => {
+    letterVelden.hidden = soort.value !== 'letter';
+    maatVelden.hidden = soort.value !== 'maat';
+    aantalVeld.hidden = !kant.value;
+  };
+  toonVelden();
   venster({
     titel: p ? 'Passage aanpassen' : 'Nieuwe passage',
     velden: [
-      veld('Letter op de partituur', letter),
-      h('div', { class: 'naast' }, veld('Van maat', van), veld('Tot maat', tot)),
+      veld('Aanduiden met', soort), letterVelden, maatVelden,
       h('div', { class: 'naast' }, veld('Tempo nu', bpm), veld('Doeltempo', doel)),
       veld('Status', keuze), veld('Notitie (mag leeg blijven)', notitie),
     ],
     bijBewaren: () => {
-      const nieuw = { letter: letter.value.trim(), van: van.value.trim(), tot: tot.value.trim(), bpm: bpmOfNull(bpm.value), doel: bpmOfNull(doel.value), status: keuze.value, notitie: notitie.value.trim() };
-      if (!nieuw.letter && !nieuw.van && !nieuw.tot) return 'Vul een letter of een maatcijfer in.';
+      const metLetter = soort.value === 'letter';
+      const nieuw = {
+        letter: metLetter ? letter.value.trim() : '',
+        kant: metLetter ? kant.value : '',
+        aantal: metLetter && kant.value ? aantalOfNull(aantal.value) : null,
+        van: metLetter ? '' : van.value.trim(),
+        tot: metLetter ? '' : tot.value.trim(),
+        bpm: bpmOfNull(bpm.value), doel: bpmOfNull(doel.value), status: keuze.value, notitie: notitie.value.trim(),
+      };
+      if (metLetter && !nieuw.letter) return 'Vul de repetitieletter in.';
+      if (metLetter && kant.value && !nieuw.aantal) return 'Vul in hoeveel maten.';
+      if (!metLetter && !nieuw.van && !nieuw.tot) return 'Vul een maatcijfer in.';
       if (nieuw.van && nieuw.tot && Number(nieuw.tot) < Number(nieuw.van)) return 'De laatste maat komt voor de eerste.';
       const tempoVeranderd = nieuw.bpm && nieuw.bpm !== p?.bpm;
       if (p) Object.assign(p, nieuw);
