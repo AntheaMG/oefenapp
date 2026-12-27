@@ -47,7 +47,7 @@ h2 { font-size: 20px; line-height: 1.25; }
 .stuktitel { font-size: 19px; font-weight: 650; overflow-wrap: anywhere; }
 .statustekst { color: var(--s); font-weight: 600; font-size: 15px; margin-top: 4px; }
 .strook { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.mini { display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border: 1.5px solid var(--s); background: var(--sbg); color: var(--s); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.mini { max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border: 1.5px solid var(--s); background: var(--sbg); color: var(--s); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .mini .icoon { margin-left: 4px; }
 .mini .icoon svg { width: 15px; height: 15px; }
 .leeg { padding: 48px 16px; text-align: center; color: var(--zacht); }
@@ -70,6 +70,8 @@ section > h2 { margin-bottom: 10px; }
 .passage .status { width: 100%; }
 .plaats { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; text-align: left; }
 .merk { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; font-size: 18px; font-weight: 600; }
+.naam { overflow-wrap: anywhere; min-width: 0; }
+.naam + span:not(.letter) { color: var(--zacht); font-weight: 400; }
 .letter { min-width: 36px; padding: 2px 8px; border: 2px solid var(--inkt); text-align: center; font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; }
 .pas { color: var(--accent); font-size: 15px; flex: none; }
 .notitie { color: var(--zacht); font-size: 16px; overflow-wrap: anywhere; }

@@ -95,6 +95,7 @@ export function normaliseer(ruw) {
     gewijzigd: Number(s.gewijzigd) || 0,
     passages: (Array.isArray(s.passages) ? s.passages : []).filter(Boolean).map((p) => ({
       id: tekst(p.id) || nieuweId(),
+      naam: tekst(p.naam),
       ...leesPlaats(p),
       bpm: bpmOfNull(p.bpm),
       doel: bpmOfNull(p.doel),
@@ -130,16 +131,18 @@ export function doelProcent(p) {
 }
 
 // Een passage staat bij een repetitieletter (eventueel een aantal maten ervoor of erna) of bij maatcijfers.
+// Met een naam mag de plaats leeg zijn.
 export function plaats(p) {
   if (p.letter) {
     const afstand = p.aantal && p.kant ? `${p.aantal} ${p.aantal === 1 ? 'maat' : 'maten'} ${p.kant}` : '';
     return { letter: p.letter, tekst: afstand, kort: afstand ? `${p.aantal} ${p.kant} ${p.letter}` : p.letter };
   }
   const maten = p.van && p.tot && p.van !== p.tot ? `${p.van}–${p.tot}` : p.van || p.tot;
-  return { letter: '', tekst: `maat ${maten}`, kort: maten };
+  return { letter: '', tekst: maten ? `maat ${maten}` : '', kort: maten || '' };
 }
 
 export function plaatsTekst(p) {
   const { letter, tekst } = plaats(p);
-  return [tekst, letter && `letter ${letter}`].filter(Boolean).join(' ');
+  const waar = [tekst, letter && `letter ${letter}`].filter(Boolean).join(' ');
+  return [p.naam, waar].filter(Boolean).join(', ');
 }

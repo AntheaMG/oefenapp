@@ -70,7 +70,7 @@ function doelCirkel(p, metTekst) {
 
 function merk(p) {
   const { letter, tekst } = plaats(p);
-  return h('span', { class: 'merk' }, tekst && h('span', {}, tekst), letter && h('b', { class: 'letter' }, letter));
+  return h('span', { class: 'merk' }, p.naam && h('span', { class: 'naam' }, p.naam), tekst && h('span', {}, tekst), letter && h('b', { class: 'letter' }, letter));
 }
 
 function statusKeuze(huidig, label, bijKeuze) {
@@ -132,7 +132,7 @@ function toonOverzicht() {
           h('span', { class: 'statustekst', 'data-status': s.status }, statusNaam(s.status)),
           s.passages.length > 0 && h('span', { class: 'strook' }, s.passages.map((p) => {
             return h('span', { class: 'mini', 'data-status': p.status, 'aria-label': [plaatsTekst(p), p.bpm && `tempo ${p.bpm}`, p.doel && `${doelProcent(p)}% van doeltempo ${p.doel}`, statusNaam(p.status)].filter(Boolean).join(', '), role: 'img' },
-              plaats(p).kort, p.bpm && [icoon('noot'), String(p.bpm)], p.doel && doelCirkel(p));
+              p.naam || plaats(p).kort, p.bpm && [icoon('noot'), String(p.bpm)], p.doel && doelCirkel(p));
           }))))))
       : h('div', { class: 'leeg' },
           h('p', {}, filter ? `Nog geen stukken voor ${instrumentNaam(filter).toLowerCase()}.` : 'Nog geen stukken.'),
@@ -213,7 +213,7 @@ function toonStuk(stuk) {
     lijst.replaceChildren(
       stuk.passages.length
         ? h('ul', { class: 'passages' }, stuk.passages.map((p) => passageKaart(stuk, p, tekenPassages, tekenLog)))
-        : h('p', { class: 'leeg klein' }, 'Nog geen passages. Voeg er een toe met een letter of maatcijfers uit je partituur.'));
+        : h('p', { class: 'leeg klein' }, 'Nog geen passages. Voeg er een toe met een naam, een letter of maatcijfers uit je partituur.'));
     tekenLog();
   };
   tekenPassages();
@@ -277,9 +277,10 @@ function passageKaart(stuk, p, herteken, tekenLog) {
 }
 
 function bewerkPassage(stuk, p, herteken) {
+  const naam = h('input', { value: p?.naam ?? '', autocomplete: 'off' });
   const soort = h('select', { onchange: () => toonVelden() },
-    h('option', { value: 'letter', selected: !p || !!p.letter }, 'Repetitieletter'),
-    h('option', { value: 'maat', selected: !!p && !p.letter }, 'Maatcijfers'));
+    h('option', { value: 'letter', selected: !p || !(p.van || p.tot) }, 'Repetitieletter'),
+    h('option', { value: 'maat', selected: !!p && !!(p.van || p.tot) }, 'Maatcijfers'));
   const kant = h('select', { onchange: () => { toonVelden(); if (kant.value) aantal.focus(); } },
     [['', 'Vanaf de letter zelf'], ['voor', 'Aantal maten voor de letter'], ['na', 'Aantal maten na de letter']]
       .map(([waarde, naam]) => h('option', { value: waarde, selected: waarde === (p?.kant ?? '') }, naam)));
@@ -304,6 +305,7 @@ function bewerkPassage(stuk, p, herteken) {
   venster({
     titel: p ? 'Passage aanpassen' : 'Nieuwe passage',
     velden: [
+      veld('Naam (mag leeg blijven)', naam, 'Bijvoorbeeld: eerste groove'),
       veld('Aanduiden met', soort), letterVelden, maatVelden,
       h('div', { class: 'naast' }, veld('Tempo nu', bpm), veld('Doeltempo', doel)),
       veld('Status', keuze), veld('Notitie (mag leeg blijven)', notitie),
@@ -311,6 +313,7 @@ function bewerkPassage(stuk, p, herteken) {
     bijBewaren: () => {
       const metLetter = soort.value === 'letter';
       const nieuw = {
+        naam: naam.value.trim(),
         letter: metLetter ? letter.value.trim() : '',
         kant: metLetter ? kant.value : '',
         aantal: metLetter && kant.value ? aantalOfNull(aantal.value) : null,
@@ -318,9 +321,9 @@ function bewerkPassage(stuk, p, herteken) {
         tot: metLetter ? '' : tot.value.trim(),
         bpm: bpmOfNull(bpm.value), doel: bpmOfNull(doel.value), status: keuze.value, notitie: notitie.value.trim(),
       };
-      if (metLetter && !nieuw.letter) return 'Vul de repetitieletter in.';
+      if (metLetter && !nieuw.letter && (kant.value || !nieuw.naam)) return kant.value ? 'Vul de repetitieletter in.' : 'Vul een repetitieletter of een naam in.';
       if (metLetter && kant.value && !nieuw.aantal) return 'Vul in hoeveel maten.';
-      if (!metLetter && !nieuw.van && !nieuw.tot) return 'Vul een maatcijfer in.';
+      if (!metLetter && !nieuw.van && !nieuw.tot && !nieuw.naam) return 'Vul een maatcijfer of een naam in.';
       if (nieuw.van && nieuw.tot && Number(nieuw.tot) < Number(nieuw.van)) return 'De laatste maat komt voor de eerste.';
       const tempoVeranderd = nieuw.bpm && nieuw.bpm !== p?.bpm;
       if (p) Object.assign(p, nieuw);

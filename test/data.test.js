@@ -54,3 +54,8 @@ test('een passage staat bij een letter of bij maatcijfers', () => {
   assert.equal(plaatsTekst({ letter: 'B', kant: 'na', aantal: 1 }), '1 maat na letter B');
   assert.equal(plaatsTekst({ letter: '', van: '24', tot: '32' }), 'maat 24–32');
 });
+
+test('een passage mag enkel een naam hebben', () => {
+  assert.equal(plaatsTekst({ naam: 'eerste groove', letter: '', van: '', tot: '' }), 'eerste groove');
+  assert.equal(plaatsTekst({ naam: 'eerste groove', letter: '', van: '1', tot: '8' }), 'eerste groove, maat 1–8');
+});
