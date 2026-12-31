@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sniff Sniff Hooray</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Sniff Sniff Hooray">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<script>
+// Startpagina met een eigen icoon. Het eerste bezoek toont de uitleg en zet ?open in het adres;
+// het icoon op het beginscherm bewaart dat adres en gaat dus meteen door naar de app.
+const APP = 'https://claude.ai/artifact/21ddRfM4VTpVx8MhPDfr45';
+if (new URLSearchParams(location.search).has('open')) location.replace(APP);
+else history.replaceState(null, '', '?open');
+</script>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:18px/1.5 -apple-system,system-ui,sans-serif;color:#111;background:#fff}
+main{max-width:340px;padding:32px 24px}
+img{width:120px;height:120px;border-radius:27px;box-shadow:0 2px 14px #0003;display:block}
+h1{font-size:28px;font-weight:600;margin:24px 0 8px}
+ol{padding-left:1.3em}li{margin:8px 0}
+a{display:inline-block;margin-top:12px;background:#111;color:#fff;text-decoration:none;padding:14px 22px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-180.png" alt="">
+<h1>Sniff Sniff Hooray</h1>
+<ol>
+<li>Tik in Safari op de deelknop.</li>
+<li>Kies <b>Zet op beginscherm</b>.</li>
+<li>Zie je <b>Open als webapp</b>? Zet dat uit.</li>
+<li>Tik op <b>Voeg toe</b>.</li>
+</ol>
+<a href="https://claude.ai/artifact/21ddRfM4VTpVx8MhPDfr45">Open de app</a>
+</main>
+</body>
+</html>
