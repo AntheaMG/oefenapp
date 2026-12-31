@@ -73,6 +73,33 @@ function merk(p) {
   return h('span', { class: 'merk' }, p.naam && h('span', { class: 'naam' }, p.naam), tekst && h('span', {}, tekst), letter && h('b', { class: 'letter' }, letter));
 }
 
+// Eén tik is één stap. Ingedrukt houden herhaalt de stap, steeds sneller.
+function herhaalKnop(attrs, inhoud, stap) {
+  let timer;
+  let herhaald = false;
+  const stop = () => clearTimeout(timer);
+  const knop = h('button', { ...attrs,
+    onpointerdown: (e) => {
+      if (e.button !== 0) return;
+      stop();
+      herhaald = false;
+      let wacht = 160;
+      const herhaal = () => {
+        if (!knop.isConnected) return;
+        herhaald = true;
+        stap();
+        wacht = Math.max(35, wacht * 0.9);
+        timer = setTimeout(herhaal, wacht);
+      };
+      timer = setTimeout(herhaal, 400);
+    },
+    onpointerup: stop, onpointercancel: stop, onpointerleave: stop,
+    oncontextmenu: (e) => e.preventDefault(),
+    onclick: () => { if (!herhaald) stap(); herhaald = false; },
+  }, inhoud);
+  return knop;
+}
+
 function statusKeuze(huidig, label, bijKeuze) {
   return h('select', { class: 'status', 'data-status': huidig, 'aria-label': label, onchange: (e) => {
     e.target.dataset.status = e.target.value;
@@ -271,8 +298,8 @@ function passageKaart(stuk, p, herteken, tekenLog) {
     p.notitie && h('p', { class: 'notitie' }, p.notitie),
     h('div', { class: 'tempo' },
       icoon('noot'), h('span', { 'aria-hidden': 'true' }, '='), invoer,
-      h('button', { class: 'rond', 'aria-label': `Trager, ${naam}`, onclick: () => stap(-1) }, icoon('min')),
-      h('button', { class: 'rond', 'aria-label': `Sneller, ${naam}`, onclick: () => stap(1) }, icoon('plus'))),
+      herhaalKnop({ class: 'rond', 'aria-label': `Trager, ${naam}` }, icoon('min'), () => stap(-1)),
+      herhaalKnop({ class: 'rond', 'aria-label': `Sneller, ${naam}` }, icoon('plus'), () => stap(1))),
     doel,
     statusKeuze(p.status, `Status ${naam}`, (v) => { p.status = v; opslaan(stuk); }),
     geoefend);

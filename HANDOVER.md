@@ -6,7 +6,7 @@ Bijgewerkt op 27 december 2026.
 
 - Stukken met titel, componist, instrument en een status voor het hele stuk.
 - Per stuk meerdere moeilijke passages, met een repetitieletter (eventueel een aantal maten ervoor of erna) of met maatcijfers, en een optionele naam, huidig tempo, doeltempo (als percentage in een cirkel), status en notitie.
-- Logboek per stuk. Met plus en min stel je het tempo in; de knop "Geoefend op 128" zet dat tempo met de datum in het logboek. Nog eens tikken haalt de regel weg. Een tempo wijzigen noteert dus niets vanzelf.
+- Logboek per stuk. Met plus en min stel je het tempo in (ingedrukt houden gaat steeds sneller); de knop "Geoefend op 128" zet dat tempo met de datum in het logboek. Nog eens tikken haalt de regel weg. Een tempo wijzigen noteert dus niets vanzelf.
 - Spotify-link die Spotify opent. YouTube-video in de app zelf, met trager afspelen, en een link naar YouTube als reserve.
 - Feedbackvak per stuk.
 - Klarinet en Drum staan klaar; instrumenten toevoegen, hernoemen en verwijderen kan.
